@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Modern Fitness Tracker</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide-react@latest/dist/lucide.umd.js"></script>
+    
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Base styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* High-resolution background image from Unsplash with a dark overlay */
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* Frosted glass card style */
+        .card {
+            background: rgba(17, 24, 39, 0.6); /* bg-gray-900/60 */
+            backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem; /* rounded-3xl */
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        
+        /* Modal background */
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Custom input styles for the dark theme */
+        .form-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        .form-input::placeholder {
+            color: #9ca3af; /* text-gray-400 */
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6; /* blue-500 */
+            box-shadow: 0 0 0 2px #1e40af; /* blue-700/50 */
+        }
+
+        /* Load-in animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .animate-slide-up {
+            animation: slideUp 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        
+        /* Staggered animation delays */
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+        .stagger-4 { animation-delay: 0.4s; }
+        .stagger-5 { animation-delay: 0.5s; }
+
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Main Container -->
+    <div class="container mx-auto max-w-6xl p-4 md:p-8 animate-fade-in">
+        
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8 animate-slide-up stagger-1">
+            <h1 class="text-4xl font-extrabold tracking-tighter">
+                <span class="text-blue-400">BuFit</span>Track
+            </h1>
+            <button id="resetDataBtn" class="text-xs text-gray-400 hover:text-red-400 transition-colors">
+                Reset Data
+            </button>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <!-- Welcome/Summary Card (Spans 2 columns on desktop) -->
+            <div class="card md:col-span-2 p-6 md:p-8 flex flex-col justify-between animate-slide-up stagger-2">
+                <div>
+                    <h2 class="text-3xl font-bold mb-2">Today's Summary</h2>
+                    <p class="text-lg text-gray-300">
+                        Welcome back! Here's your progress for today.
+                    </p>
+                </div>
+                <div class="mt-8">
+                    <h3 class="text-lg font-semibold mb-3 text-gray-200">Water Intake (8 glasses goal)</h3>
+                    <div class="w-full bg-gray-700 rounded-full h-4 relative">
+                        <div id="waterProgress" class="bg-blue-500 h-4 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                        <span id="waterProgressText" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white">0 / 8</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calories Card -->
+            <div class="card p-6 flex flex-col justify-center items-center text-center animate-slide-up stagger-3">
+                <div class="w-16 h-16 bg-red-500/20 text-red-400 rounded-full flex items-center justify-center mb-4">
+                    <i data-lucide="flame" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-300 mb-1">Calories Burned</h3>
+                <span id="caloriesCount" class="text-5xl font-extrabold">0</span>
+            </div>
+
+            <!-- Workouts Card -->
+            <div class="card p-6 flex flex-col justify-center items-center text-center animate-slide-up stagger-4">
+                <div class="w-16 h-16 bg-green-500/20 text-green-400 rounded-full flex items-center justify-center mb-4">
+                    <i data-lucide="dumbbell" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-300 mb-1">Workouts Logged</h3>
+                <span id="workoutsCount" class="text-5xl font-extrabold">0</span>
+            </div>
+            
+            <!-- Quick Actions Card -->
+            <div class="card p-6 md:col-span-2 animate-slide-up stagger-5">
+                <h3 class="text-2xl font-bold mb-4">Quick Actions</h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <button id="openModalBtn" class="flex-1 bg-blue-600 text-white p-4 rounded-xl font-semibold shadow-lg hover:bg-blue-500 transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-2">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                        Log New Workout
+                    </button>
+                    <button id="logWaterBtn" class="flex-1 bg-gray-700/80 text-white p-4 rounded-xl font-semibold shadow-lg hover:bg-gray-600 transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-2">
+                        <i data-lucide="glass-of-water" class="w-5 h-5"></i>
+                        Add 1 Glass of Water
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Floating Action Button (Mobile Only) -->
+    <button id="openModalBtnMobile" class="md:hidden fixed bottom-6 right-6 bg-blue-600 text-white p-4 rounded-full shadow-2xl hover:bg-blue-500 transition-all duration-300 transform hover:scale-110">
+        <i data-lucide="plus" class="w-8 h-8"></i>
+    </button>
+
+
+    <!-- Log Activity Modal -->
+    <div id="logModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden animate-fade-in">
+        <div class="card w-11/12 max-w-lg relative animate-slide-up">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-6 border-b border-gray-700">
+                <h3 class="text-2xl font-bold">Log Activity</h3>
+                <button id="closeModalBtn" class="text-gray-400 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <!-- Modal Body -->
+            <form id="logActivityForm" class="p-6">
+                <div class="mb-4">
+                    <label for="activityName" class="block text-sm font-medium text-gray-300 mb-2">Activity Name</label>
+                    <input type="text" id="activityName" class="form-input w-full p-3 rounded-lg" placeholder="e.g., Morning Run" required>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label for="duration" class="block text-sm font-medium text-gray-300 mb-2">Duration (min)</label>
+                        <input type="number" id="duration" class="form-input w-full p-3 rounded-lg" placeholder="30" required>
+                    </div>
+                    <div>
+                        <label for="calories" class="block text-sm font-medium text-gray-300 mb-2">Calories Burned</label>
+                        <input type="number" id="calories" class="form-input w-full p-3 rounded-lg" placeholder="350" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold shadow-lg hover:bg-blue-500 transition-all duration-300 transform hover:scale-105">
+                    Save Activity
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Use Lucide icons
+        lucide.createIcons();
+
+        // App Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const APP_STORAGE_KEY = 'fitTrackData';
+            
+            // --- STATE MANAGEMENT ---
+            let state = {
+                workouts: 0,
+                calories: 0,
+                water: 0,
+                lastUpdated: new Date().toISOString().split('T')[0] // 'YYYY-MM-DD'
+            };
+
+            const defaultState = { ...state };
+
+            // --- DOM ELEMENTS ---
+            const elements = {
+                workoutsCount: document.getElementById('workoutsCount'),
+                caloriesCount: document.getElementById('caloriesCount'),
+                waterCount: document.getElementById('waterProgressText'),
+                waterProgress: document.getElementById('waterProgress'),
+                
+                logModal: document.getElementById('logModal'),
+                openModalBtn: document.getElementById('openModalBtn'),
+                openModalBtnMobile: document.getElementById('openModalBtnMobile'),
+                closeModalBtn: document.getElementById('closeModalBtn'),
+                
+                logActivityForm: document.getElementById('logActivityForm'),
+                activityNameInput: document.getElementById('activityName'),
+                durationInput: document.getElementById('duration'),
+                caloriesInput: document.getElementById('calories'),
+                
+                logWaterBtn: document.getElementById('logWaterBtn'),
+                resetDataBtn: document.getElementById('resetDataBtn')
+            };
+
+            // --- FUNCTIONS ---
+
+            function loadData() {
+                const storedData = localStorage.getItem(APP_STORAGE_KEY);
+                if (storedData) {
+                    state = JSON.parse(storedData);
+                } else {
+                    state = { ...defaultState, lastUpdated: new Date().toISOString().split('T')[0] };
+                }
+                checkDailyReset();
+                updateUI();
+            }
+
+            function saveData() {
+                state.lastUpdated = new Date().toISOString().split('T')[0];
+                localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(state));
+            }
+
+            function checkDailyReset() {
+                const today = new Date().toISOString().split('T')[0];
+                if (state.lastUpdated !== today) {
+                    // It's a new day, reset daily counters
+                    state.workouts = 0;
+                    state.calories = 0;
+                    state.water = 0;
+                    state.lastUpdated = today;
+                    saveData();
+                }
+            }
+
+            function updateUI() {
+                elements.workoutsCount.innerText = state.workouts;
+                elements.caloriesCount.innerText = state.calories.toLocaleString();
+                
+                const waterGoal = 8;
+                const waterPercent = (state.water / waterGoal) * 100;
+                elements.waterCount.innerText = `${state.water} / ${waterGoal}`;
+                elements.waterProgress.style.width = `${Math.min(waterPercent, 100)}%`;
+            }
+
+            // --- MODAL CONTROLS ---
+            function openModal() {
+                elements.logModal.classList.remove('hidden');
+            }
+
+            function closeModal() {
+                elements.logModal.classList.add('hidden');
+                elements.logActivityForm.reset();
+            }
+
+            // --- EVENT HANDLERS ---
+            function handleLogActivity(e) {
+                e.preventDefault();
+                
+                const calories = parseInt(elements.caloriesInput.value);
+                if (isNaN(calories) || calories < 0) return;
+
+                state.workouts += 1;
+                state.calories += calories;
+                
+                saveData();
+                updateUI();
+                closeModal();
+            }
+
+            function handleLogWater() {
+                if (state.water < 99) { // Set a reasonable limit
+                    state.water += 1;
+                    saveData();
+                    updateUI();
+                }
+            }
+
+            function handleResetData() {
+                // Replaced confirm() with a simple reset for compatibility
+                console.log("Resetting data...");
+                localStorage.removeItem(APP_STORAGE_KEY);
+                state = { ...defaultState, lastUpdated: new Date().toISOString().split('T')[0] };
+                updateUI();
+                
+                // We can't use window.confirm, so we'll just reset.
+                // A better implementation would be a custom modal.
+                // if (confirm('Are you sure you want to reset all your data? This cannot be undone.')) {
+                //     localStorage.removeItem(APP_STORAGE_KEY);
+                //     state = { ...defaultState, lastUpdated: new Date().toISOString().split('T')[0] };
+                //     updateUI();
+                // }
+            }
+
+            // --- ATTACH LISTENERS ---
+            elements.openModalBtn.addEventListener('click', openModal);
+            elements.openModalBtnMobile.addEventListener('click', openModal);
+            elements.closeModalBtn.addEventListener('click', closeModal);
+            elements.logModal.addEventListener('click', (e) => {
+                // Close modal if clicking on the backdrop
+                if (e.target === elements.logModal) {
+                    closeModal();
+                }
+            });
+
+            elements.logActivityForm.addEventListener('submit', handleLogActivity);
+            elements.logWaterBtn.addEventListener('click', handleLogWater);
+            elements.resetDataBtn.addEventListener('click', handleResetData);
+
+            // --- INITIALIZE ---
+            loadData();
+        });
+    </script>
+</body>
+</html>
